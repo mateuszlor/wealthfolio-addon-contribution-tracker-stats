@@ -253,6 +253,7 @@ export function bucketizeSplit(
   records: ContributionRecord[],
   granularity: Granularity,
   locale = 'en',
+  maxBuckets = 400,
 ): DirectionBucket[] {
   const buckets = new Map<string, DirectionBucket>();
 
@@ -281,7 +282,19 @@ export function bucketizeSplit(
     }
   }
 
-  return Array.from(buckets.values()).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  if (buckets.size === 0) return [];
+
+  const keys = Array.from(buckets.keys()).sort();
+  return buildPeriodAxis(keys[0], keys[keys.length - 1], granularity, locale, maxBuckets).map(
+    (period) =>
+      buckets.get(period.key) ?? {
+        ...period,
+        depositsTotal: 0,
+        withdrawalsTotal: 0,
+        net: 0,
+        count: 0,
+      },
+  );
 }
 
 /**

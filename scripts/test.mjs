@@ -1347,6 +1347,17 @@ test('selectDrillDownRecords includes both flows for split', () => {
   assert.equal(result.length, 2);
 });
 
+test('bucketizeSplit keeps an empty period on the axis', () => {
+  const records = [record('2026-01-05T00:00:00Z', 100), record('2026-04-05T00:00:00Z', 30, 'acc-1', 'Main', 'withdrawals')];
+  const buckets = contributions.bucketizeSplit(records, 'month', 'en');
+
+  assert.deepEqual(buckets.map((b) => b.key), ['2026-01', '2026-02', '2026-03', '2026-04']);
+  assert.deepEqual(
+    [buckets[1].depositsTotal, buckets[1].withdrawalsTotal, buckets[1].net, buckets[1].count],
+    [0, 0, 0, 0],
+  );
+});
+
 test('the split hero total is the net of deposits and withdrawals', () => {
   const records = [
     record('2026-01-05T00:00:00Z', 100),

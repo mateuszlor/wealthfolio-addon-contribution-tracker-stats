@@ -346,6 +346,10 @@ shapes are accepted in `src/lib/intake.ts` and covered by a regression test.
 `useAddonTranslation().language`, which normalises regional aliases, so reading settings
 for it would request access for nothing.
 
+**`ctx.api.storage` holds strings.** Write JSON and parse it on the way back (`parseSelection`
+in `src/lib/window.ts`). Expecting an object from `get()` rejects every stored value without
+an error: the symptom was a period selection that never survived a reload.
+
 **The sandbox has no `localStorage`, and no `useBalancePrivacy`.** The add-on runs in an
 iframe created with `sandbox="allow-scripts"` (no `allow-same-origin`) from `srcdoc`, so it
 has an **opaque origin**: natively, any access to `localStorage` or `sessionStorage` throws a

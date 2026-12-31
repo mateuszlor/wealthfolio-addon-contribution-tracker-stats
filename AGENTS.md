@@ -119,6 +119,8 @@ installed SDK and UI package actually do.
   `null` and writes are dropped. It does not cover a read at module scope, before `enable()`
   runs. Nothing persists through the shim: use `ctx.api.storage`, and `useHiddenAmounts` rather
   than `useBalancePrivacy`.
+- **`ctx.api.storage` holds strings.** `get()` resolves the text that `set()` was given, so
+  parse it. Expecting an object silently dropped the remembered period after every reload.
 - **The host stylesheet does not generate the add-on's arbitrary Tailwind values**
   (`h-[…]`, `text-[…]`, `min-w-[…]`, `rounded-[…]`). The class silently does nothing; the
   symptom was a chart with zero height. Declare such values as plain CSS in `addon.css`.

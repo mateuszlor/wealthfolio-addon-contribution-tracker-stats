@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AddonContext } from '@wealthfolio/addon-sdk';
 import { getInitialIntervalData, type TimePeriod } from '@wealthfolio/ui';
-import { stableRange, type DateWindow } from '../lib/window';
+import { parseSelection, stableRange, type DateWindow } from '../lib/window';
 
 /**
  * `storage` keys are capped at 128 characters from `[A-Za-z0-9_.:-]`, and the
@@ -39,18 +39,6 @@ const DEFAULT_SELECTION: WindowSelection = { kind: 'interval', code: '1Y' };
 const intervalRange = (code: TimePeriod): DateWindow | undefined =>
   getInitialIntervalData(code).range;
 
-function deserialise(stored: unknown): WindowSelection | undefined {
-  if (typeof stored !== 'object' || stored === null) return undefined;
-  const { kind, code, key } = stored as { kind?: unknown; code?: unknown; key?: unknown };
-  if (kind === 'interval' && typeof code === 'string') {
-    return { kind: 'interval', code: code as TimePeriod };
-  }
-  if (kind === 'month' && typeof key === 'string' && /^\d{4}-\d{2}$/.test(key)) {
-    return { kind: 'month', key };
-  }
-  return undefined;
-}
-
 export function usePersistedWindow(ctx: AddonContext): PersistedWindowState {
   // The default renders immediately; a stored selection replaces it once the
   // async read resolves, so the first paint is never blocked on the bridge.
@@ -66,7 +54,7 @@ export function usePersistedWindow(ctx: AddonContext): PersistedWindowState {
       .get(STORAGE_KEY)
       .then((stored) => {
         if (cancelled) return;
-        const parsed = deserialise(stored);
+        const parsed = parseSelection(stored) as WindowSelection | undefined;
         if (parsed) setSelection(parsed);
       })
       .catch(() => {

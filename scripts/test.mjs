@@ -343,6 +343,17 @@ test('summarising nothing yields zeros', () => {
 
 const { mod: window, cleanup: cleanupWindow } = await loadTs('src/lib/window.ts');
 
+test('a stored window selection is read back from the string storage returns', () => {
+  // `storage.get` resolves a string. Expecting an object rejected every stored
+  // value, so the page reopened on the default period after each reload.
+  for (const selection of [{ kind: 'interval', code: '6M' }, { kind: 'month', key: '2026-03' }]) {
+    assert.deepEqual(window.parseSelection(JSON.stringify(selection)), selection);
+  }
+  for (const broken of [null, undefined, '', 'not json', 'null', '"6M"', '{"kind":"month","key":"March"}']) {
+    assert.equal(window.parseSelection(broken), undefined);
+  }
+});
+
 test('the same window keeps one identity across renders', () => {
   // The regression. `rangeFor` builds fresh `Date`s, so handing its result
   // straight to the hook gave every render a new object. The drill-down's reset

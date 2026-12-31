@@ -357,7 +357,8 @@ Two traps that cost time here:
 
 These appear in a healthy sandboxed addon and are unrelated to any click:
 
-- `localStorage` `SecurityError` from host components that were not written for an opaque origin
+- `localStorage` `SecurityError` from a host read at module scope. Reads during render are
+  covered by the shim `enable()` installs, so one of those is a failure
 - `Failed to load resource: 403` and `restore_sync_session` / `No refresh token configured`
 
 Judge the click by the DOM, not by these.

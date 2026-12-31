@@ -22,6 +22,27 @@ export interface DateWindow {
  *  own `TimePeriod` can be used without widening it to `string`. */
 export type IntervalRangeResolver<C extends string = string> = (code: C) => DateWindow | undefined;
 
+/**
+ * Reads a persisted selection. `ctx.api.storage` holds strings, so the value is
+ * JSON text; anything else, or an unknown shape, is treated as nothing stored.
+ */
+export function parseSelection(stored: unknown): WindowSelection | undefined {
+  if (typeof stored !== 'string') return undefined;
+  let value: unknown;
+  try {
+    value = JSON.parse(stored);
+  } catch {
+    return undefined;
+  }
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { kind, code, key } = value as { kind?: unknown; code?: unknown; key?: unknown };
+  if (kind === 'interval' && typeof code === 'string') return { kind: 'interval', code };
+  if (kind === 'month' && typeof key === 'string' && /^\d{4}-\d{2}$/.test(key)) {
+    return { kind: 'month', key };
+  }
+  return undefined;
+}
+
 /** Inclusive bounds of a `YYYY-MM` month. */
 export function monthRange(key: string): { from: Date; to: Date } {
   const [year, month] = key.split('-').map((part) => Number.parseInt(part, 10));

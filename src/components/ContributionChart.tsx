@@ -11,6 +11,7 @@ import {
   YAxis,
   type ChartConfig,
 } from '@wealthfolio/ui/chart';
+import * as chartSeries from '../lib/chartSeries';
 import type { ChartRow, ChartSeries } from '../lib/chartSeries';
 
 /** Information about the bar segment that was selected. */
@@ -103,7 +104,7 @@ function buildConfig(series: ChartSeries[], colorOffset = 0): ChartConfig {
   series.forEach((item, index) => {
     const color = seriesColor(index + colorOffset);
     config[item.dataKey] = {
-      label: item.label,
+      label: chartSeries.legendText(item),
       theme: { light: color.light, dark: color.dark },
     };
   });
@@ -355,12 +356,13 @@ export function ContributionChart({
   };
 
   // `ChartLegendContent` reads the swatch colour from the payload item and the
-  // label from the chart config by `dataKey`, so both have to be present.
+  // label from the chart config by `dataKey`; the payload's `value` is only its
+  // React key.
   // `nameKey` is deliberately omitted: the config is keyed by dataKey, and
   // passing `nameKey="label"` looked up a key that does not exist.
   const legendPayload = series.map((item) => ({
     dataKey: item.dataKey,
-    value: item.legendLabel ?? item.label,
+    value: chartSeries.legendText(item),
     color: `var(--color-${item.dataKey})`,
   }));
 

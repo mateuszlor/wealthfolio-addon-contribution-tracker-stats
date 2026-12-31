@@ -77,6 +77,14 @@ export interface ChartSeries {
   legendLabel?: string;
 }
 
+/**
+ * What the legend says for a series. It goes into the chart config, because
+ * `ChartLegendContent` renders `config[dataKey].label` and nothing else.
+ */
+export function legendText(series: ChartSeries): string {
+  return series.legendLabel ?? series.label;
+}
+
 /** One period of the chart, carrying a value per series `dataKey`. */
 export interface ChartRow {
   /** Human readable label for the axis (e.g., "Jan 2026"). */

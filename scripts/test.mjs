@@ -343,6 +343,17 @@ test('summarising nothing yields zeros', () => {
 
 const { mod: window, cleanup: cleanupWindow } = await loadTs('src/lib/window.ts');
 
+test('a stored window selection is read back from the string storage returns', () => {
+  // `storage.get` resolves a string. Expecting an object rejected every stored
+  // value, so the page reopened on the default period after each reload.
+  for (const selection of [{ kind: 'interval', code: '6M' }, { kind: 'month', key: '2026-03' }]) {
+    assert.deepEqual(window.parseSelection(JSON.stringify(selection)), selection);
+  }
+  for (const broken of [null, undefined, '', 'not json', 'null', '"6M"', '{"kind":"month","key":"March"}']) {
+    assert.equal(window.parseSelection(broken), undefined);
+  }
+});
+
 test('the same window keeps one identity across renders', () => {
   // The regression. `rangeFor` builds fresh `Date`s, so handing its result
   // straight to the hook gave every render a new object. The drill-down's reset
@@ -1336,6 +1347,17 @@ test('selectDrillDownRecords includes both flows for split', () => {
   assert.equal(result.length, 2);
 });
 
+test('bucketizeSplit keeps an empty period on the axis', () => {
+  const records = [record('2026-01-05T00:00:00Z', 100), record('2026-04-05T00:00:00Z', 30, 'acc-1', 'Main', 'withdrawals')];
+  const buckets = contributions.bucketizeSplit(records, 'month', 'en');
+
+  assert.deepEqual(buckets.map((b) => b.key), ['2026-01', '2026-02', '2026-03', '2026-04']);
+  assert.deepEqual(
+    [buckets[1].depositsTotal, buckets[1].withdrawalsTotal, buckets[1].net, buckets[1].count],
+    [0, 0, 0, 0],
+  );
+});
+
 test('the split hero total is the net of deposits and withdrawals', () => {
   const records = [
     record('2026-01-05T00:00:00Z', 100),
@@ -1691,6 +1713,11 @@ test('the +/- totals view keeps its two bars side by side: neither names a stack
   assert.equal(rows[0].withdrawals, -30);
 });
 
+test('the legend text names the direction, and falls back to the row label', () => {
+  assert.equal(chartSeries.legendText({ dataKey: 'd0', label: 'Broker', legendLabel: 'Broker · Deposits' }), 'Broker · Deposits');
+  assert.equal(chartSeries.legendText({ dataKey: 's0', label: 'Broker' }), 'Broker');
+});
+
 test('the total view draws exactly one series, and needs no stack', () => {
   const buckets = contributions.fillGaps(
     contributions.bucketize([record('2026-01-05T00:00:00Z', 100)], 'month', 'en'),
@@ -1780,7 +1807,10 @@ test('the page wires every view through the module, so it builds no series of it
   const chart = (
     await readFile(path.join(ROOT, 'src/components/ContributionChart.tsx'), 'utf8')
   ).replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(chart, /legendLabel \?\? item\.label/, 'the legend prefers the legend label when there is one');
+  // The legend renders `config[dataKey].label` and ignores the payload's text,
+  // so the legend label has to be what the config carries. Asserting only that
+  // the payload mentioned it passed while the legend repeated account names.
+  assert.match(chart, /label: chartSeries\.legendText\(item\)/, 'the chart config carries the legend label');
   assert.match(chart, /stackId=\{stackOf\(item\)\}/, 'the stack id is explicit per series, not inferred');
   assert.doesNotMatch(chart, /stacked \?/, 'stacking must not be inferred from the split flag any more');
 });

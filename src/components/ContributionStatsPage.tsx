@@ -354,15 +354,6 @@ function ContributionStatsPageContent({ ctx }: ContributionStatsPageProps) {
     [flowRecords, granularity, locale],
   );
 
-  // The hero total: for the +/- view it is the net of deposits and withdrawals,
-  // so the user sees the overall direction at a glance.
-  const heroTotal = React.useMemo(() => {
-    if (flow === 'split') {
-      return splitBuckets.reduce((sum, b) => sum + b.net, 0);
-    }
-    return stats.total;
-  }, [flow, splitBuckets, stats.total]);
-
   // The user's selection is honoured even when the window holds nothing to split.
   // An empty per-account chart is the honest rendering of an empty period; the
   // alternative — quietly falling back to the total view — is the silent swap
@@ -511,7 +502,7 @@ function ContributionStatsPageContent({ ctx }: ContributionStatsPageProps) {
             {/* The host mask is shorter than a real total, so the slot keeps a
                 minimum width and toggling does not shift the block. */}
             <p className="tabular-nums cts-hero-total text-3xl font-bold">
-              <AmountDisplay value={heroTotal} currency={currency} isHidden={amountsHidden} />
+              <AmountDisplay value={stats.total} currency={currency} isHidden={amountsHidden} />
             </p>
             <p className="text-xs text-muted-foreground">{rangeLabel}</p>
             {/* What the numbers cover. The excluded-account note is the rule; the

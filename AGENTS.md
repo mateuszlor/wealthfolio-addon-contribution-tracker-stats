@@ -119,6 +119,8 @@ installed SDK and UI package actually do.
   `null` and writes are dropped. It does not cover a read at module scope, before `enable()`
   runs. Nothing persists through the shim: use `ctx.api.storage`, and `useHiddenAmounts` rather
   than `useBalancePrivacy`.
+- **`ctx.api.storage` holds strings.** `get()` resolves the text that `set()` was given, so
+  parse it. Expecting an object silently dropped the remembered period after every reload.
 - **The host stylesheet does not generate the add-on's arbitrary Tailwind values**
   (`h-[…]`, `text-[…]`, `min-w-[…]`, `rounded-[…]`). The class silently does nothing; the
   symptom was a chart with zero height. Declare such values as plain CSS in `addon.css`.
@@ -134,7 +136,9 @@ installed SDK and UI package actually do.
   set**, looking up `config[labelKey]`. That key usually does not exist, and the header
   renders `undefined`. Leave `labelKey` unset so the axis label is used.
 - **`ChartLegendContent` resolves a label under `nameKey`**, falling back to `dataKey`. The
-  config is keyed by `dataKey`, so `nameKey="label"` renders empty entries.
+  config is keyed by `dataKey`, so `nameKey="label"` renders empty entries. The text is
+  `config[dataKey].label`; the payload's `value` is ignored, so a legend label has to go into
+  the config (symptom: the +/- legend listed every account twice, with no direction).
 - **`entry.x` from a recharts bar is the band's left edge**, not its centre.
 - **The version in `manifest.json` tracks the last released tag**, because CI takes the
   version from the tag. Build a local archive with an explicit

@@ -277,6 +277,9 @@ it; and shortening `label` then produced a legend reading *"IKE Millenium"* twic
 way to tell which entry was which, which is worse than a long tooltip row. `npm test`
 pins all three fields.
 
+`legendLabel` reaches the legend through the chart config (`legendText`), not through the legend
+payload, whose `value` `ChartLegendContent` ignores.
+
 ## Host API rules worth knowing
 
 These cost real debugging time. `validate.mjs` and `typecheck` now enforce most of them,
@@ -345,6 +348,10 @@ shapes are accepted in `src/lib/intake.ts` and covered by a regression test.
 **`ctx.api.settings.get()` needs a permission.** The UI language already comes from
 `useAddonTranslation().language`, which normalises regional aliases, so reading settings
 for it would request access for nothing.
+
+**`ctx.api.storage` holds strings.** Write JSON and parse it on the way back (`parseSelection`
+in `src/lib/window.ts`). Expecting an object from `get()` rejects every stored value without
+an error: the symptom was a period selection that never survived a reload.
 
 **The sandbox has no `localStorage`, and no `useBalancePrivacy`.** The add-on runs in an
 iframe created with `sandbox="allow-scripts"` (no `allow-same-origin`) from `srcdoc`, so it

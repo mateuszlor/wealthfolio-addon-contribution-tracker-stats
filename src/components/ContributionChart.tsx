@@ -206,7 +206,7 @@ function InteractiveTooltip({
     <span className="flex min-w-0 items-center gap-1.5">
       <span
         aria-hidden
-        className="h-2 w-2 shrink-0 rounded-[2px]"
+        className="h-2 w-2 shrink-0 cts-swatch"
         style={{ backgroundColor: `var(--color-${item.dataKey})` }}
       />
       <span className="text-muted-foreground truncate">{item.label}</span>
@@ -271,7 +271,7 @@ function InteractiveTooltip({
             {groups.map((group, index) => (
               <div key={group.header ?? index} className="grid gap-0.5">
                 {group.header && (
-                  <span className="text-muted-foreground/70 px-1 text-[11px] font-medium">
+                  <span className="text-muted-foreground/70 px-1 cts-tooltip-group font-medium">
                     {group.header}
                   </span>
                 )}
@@ -451,7 +451,7 @@ export function ContributionChart({
     >
       <ChartContainer
         config={buildConfig(series, colorOffset)}
-        className="h-[280px] w-full aspect-auto"
+        className="w-full aspect-auto cts-chart"
       >
         <BarChart data={rows} margin={{ left: 4, right: 8, top: 8, bottom: 0 }}>
           <CartesianGrid vertical={false} />

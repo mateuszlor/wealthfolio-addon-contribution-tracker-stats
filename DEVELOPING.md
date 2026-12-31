@@ -348,20 +348,25 @@ for it would request access for nothing.
 
 **The sandbox has no `localStorage`, and no `useBalancePrivacy`.** The add-on runs in an
 iframe created with `sandbox="allow-scripts"` (no `allow-same-origin`) from `srcdoc`, so it
-has an **opaque origin**: `localStorage.getItem` throws and `localStorage.setItem` throws a
-`SecurityError` on every write, which the host classifies into its *"this add-on uses browser
+has an **opaque origin**: natively, any access to `localStorage` or `sessionStorage` throws a
+`SecurityError`, and the host classifies a failed write into its *"this add-on uses browser
 storage"* toast. Persist anything through `ctx.api.storage` instead — it is a baseline
 category, so it needs no `manifest.permissions` entry. The same opaque origin owns its
 storage area, so `storage` events and `window.dispatchEvent` never cross the frame: there is
 no way to observe the host's own state from in here.
 
-Consequently the built-in privacy helpers are unusable:
+Host components such as `IntervalSelector` read `localStorage` during render, so `enable()`
+(`src/addon.tsx`) replaces a throwing `localStorage` / `sessionStorage` with a no-op store:
+reads return `null`, writes are dropped. It is installed only when the access throws, and it
+does not cover a read at module scope, before `enable()` runs.
+
+The shim stores nothing, so the built-in privacy helpers stay unusable:
 
 | Helper | Why |
 | --- | --- |
-| `useBalancePrivacy()` | reads and writes `localStorage`; read fails silently (always `false`), write throws |
+| `useBalancePrivacy()` | reads and writes `localStorage`; reads always give `false`, writes are lost |
 | `PrivacyAmount` | calls `useBalancePrivacy()` internally, so it tracks the app setting, which this addon cannot see |
-| `usePersistentState(key, …)` | `window.localStorage` under the hood — reads fail, writes are dropped |
+| `usePersistentState(key, …)` | `window.localStorage` under the hood — reads find nothing, writes are dropped |
 
 What does work is **`AmountDisplay`**, which takes `isHidden` as a prop instead of reading
 global state, and the built-in formatters `useAmountFormatting()` / `useDateFormatting()` /
@@ -388,6 +393,11 @@ sandbox does not receive the application's stylesheet, so `Card` and `Tabs` rend
 them. It must not contain `@import`, `@theme`, `@apply`, `@custom-variant` or `@source`.
 In particular, never copy `@wealthfolio/ui/styles.css`: it is an uncompiled Tailwind v4
 source file and the host rejects it with *"Addon CSS @import rules are not supported"*.
+
+**Arbitrary Tailwind values do nothing.** The host stylesheet does not generate the add-on's
+`h-[…]`, `text-[…]`, `min-w-[…]` or `rounded-[…]` classes, and nothing warns about it: the
+symptom was a chart with zero height. Declare those values as plain `cts-*` classes in
+`addon.css`.
 
 **Chart colours go through `ChartConfig.theme`, not `var(--chart-1)`.** `ChartStyle`
 expands the config into `--color-<key>`, so a token-based colour leaves `fill` unresolved

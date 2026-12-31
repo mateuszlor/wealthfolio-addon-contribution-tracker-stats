@@ -28,6 +28,8 @@ import {
   bucketizeSplit,
   fillGaps,
   filterByRange,
+  isAxisClipped,
+  MAX_BUCKETS,
   directionOfSeriesKey,
   resolveAccountFromSeriesKey,
   selectDrillDownRecords,
@@ -295,6 +297,11 @@ function ContributionStatsPageContent({ ctx }: ContributionStatsPageProps) {
   const flowRecords = React.useMemo(
     () => selectFlow(scoped, flow),
     [scoped, flow],
+  );
+
+  const axisClipped = React.useMemo(
+    () => isAxisClipped(flowRecords, granularity),
+    [flowRecords, granularity],
   );
 
   const stats = React.useMemo(
@@ -714,6 +721,11 @@ function ContributionStatsPageContent({ ctx }: ContributionStatsPageProps) {
             </p>
           ) : (
             <div className="mt-4">
+              {axisClipped && (
+                <p role="status" className="text-muted-foreground text-xs">
+                  {t('chartClipped', { limit: MAX_BUCKETS })}
+                </p>
+              )}
               <ContributionChart
                 rows={rows}
                 series={series}

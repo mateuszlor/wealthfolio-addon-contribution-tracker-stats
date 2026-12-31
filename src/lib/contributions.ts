@@ -253,7 +253,7 @@ export function bucketizeSplit(
   records: ContributionRecord[],
   granularity: Granularity,
   locale = 'en',
-  maxBuckets = 400,
+  maxBuckets = MAX_BUCKETS,
 ): DirectionBucket[] {
   const buckets = new Map<string, DirectionBucket>();
 
@@ -312,6 +312,22 @@ export interface Period {
   label: string;
 }
 
+/** The most periods the chart plots; older ones are cut from the axis. */
+export const MAX_BUCKETS = 400;
+
+/**
+ * Whether the chart leaves out the oldest periods of these records.
+ *
+ * The totals are summed over every record, so without saying so the bars and the
+ * hero silently disagree on a long window.
+ */
+export function isAxisClipped(records: ContributionRecord[], granularity: Granularity): boolean {
+  if (records.length === 0) return false;
+  const keys = records.map((record) => periodKey(record.date, granularity)).sort();
+  const span = buildPeriodAxis(keys[0], keys[keys.length - 1], granularity, 'en', Infinity);
+  return span.length > MAX_BUCKETS;
+}
+
 /**
  * Every period between the first and last key, inclusive.
  *
@@ -324,7 +340,7 @@ export function buildPeriodAxis(
   lastKey: string,
   granularity: Granularity,
   locale = 'en',
-  maxBuckets = 400,
+  maxBuckets = MAX_BUCKETS,
 ): Period[] {
   const first = parseKey(firstKey, granularity);
   const last = parseKey(lastKey, granularity);
@@ -362,7 +378,7 @@ export function fillGaps(
   buckets: Bucket[],
   granularity: Granularity,
   locale = 'en',
-  maxBuckets = 400,
+  maxBuckets = MAX_BUCKETS,
 ): Bucket[] {
   if (buckets.length < 2) return buckets;
 
@@ -441,7 +457,7 @@ export function bucketizeByAccount(
   granularity: Granularity,
   locale = 'en',
   flow: Flow = 'deposits',
-  maxBuckets = 400,
+  maxBuckets = MAX_BUCKETS,
 ): SplitResult {
   if (records.length === 0) return { accounts: [], buckets: [] };
 
@@ -553,7 +569,7 @@ export function bucketizeByDirection(
   records: ContributionRecord[],
   granularity: Granularity,
   locale = 'en',
-  maxBuckets = 400,
+  maxBuckets = MAX_BUCKETS,
 ): DirectionSplitResult {
   if (records.length === 0) return { accounts: [], buckets: [] };
 

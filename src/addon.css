@@ -118,3 +118,11 @@
 .cts-hero-total {
   min-width: 9ch;
 }
+
+.cts-swatch {
+  border-radius: 2px;
+}
+
+.cts-tooltip-group {
+  font-size: 11px;
+}

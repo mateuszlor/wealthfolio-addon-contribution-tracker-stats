@@ -421,14 +421,14 @@ instead.
   "name": "Contribution Tracker Stats",
   "version": "1.0.1",
   "main": "dist/addon.js",
-  "sdkVersion": "3.9.0",
+  "sdkVersion": "3.14.1",
   "minWealthfolioVersion": "3.7.0",
   "icon": "chart-bar",
   "hostDependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "@wealthfolio/addon-sdk": "^3.9.0",
-    "@wealthfolio/ui": "^3.9.0",
+    "@wealthfolio/addon-sdk": "^3.14.1",
+    "@wealthfolio/ui": "^3.14.1",
     "recharts": "^3.7.0"
   },
   "permissions": [

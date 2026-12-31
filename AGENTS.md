@@ -113,8 +113,15 @@ follow-up PR to a silent amend — force-push is never the correction.
 Verify against `node_modules` before assuming; these are not guesses, they are what the
 installed SDK and UI package actually do.
 
-- **The sandbox is an opaque origin.** `localStorage` throws on read and write. Use
-  `ctx.api.storage` for persistence, and `useHiddenAmounts` rather than `useBalancePrivacy`.
+- **The sandbox is an opaque origin.** `localStorage` and `sessionStorage` throw on access, and
+  host components such as `IntervalSelector` read them during render (symptom: a
+  `SecurityError` in the console). `enable()` installs a no-op store so those reads return
+  `null` and writes are dropped. It does not cover a read at module scope, before `enable()`
+  runs. Nothing persists through the shim: use `ctx.api.storage`, and `useHiddenAmounts` rather
+  than `useBalancePrivacy`.
+- **The host stylesheet does not generate the add-on's arbitrary Tailwind values**
+  (`h-[…]`, `text-[…]`, `min-w-[…]`, `rounded-[…]`). The class silently does nothing; the
+  symptom was a chart with zero height. Declare such values as plain CSS in `addon.css`.
 - **`ChartStyle` emits `--color-<key>` on the `ChartContainer` element**, and custom properties
   only inherit downwards. Anything drawn beside that element sees no colours. The swatches in
   our tooltip are inside `ChartContainer` for this reason.

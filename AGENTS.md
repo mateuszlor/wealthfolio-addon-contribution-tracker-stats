@@ -136,7 +136,9 @@ installed SDK and UI package actually do.
   set**, looking up `config[labelKey]`. That key usually does not exist, and the header
   renders `undefined`. Leave `labelKey` unset so the axis label is used.
 - **`ChartLegendContent` resolves a label under `nameKey`**, falling back to `dataKey`. The
-  config is keyed by `dataKey`, so `nameKey="label"` renders empty entries.
+  config is keyed by `dataKey`, so `nameKey="label"` renders empty entries. The text is
+  `config[dataKey].label`; the payload's `value` is ignored, so a legend label has to go into
+  the config (symptom: the +/- legend listed every account twice, with no direction).
 - **`entry.x` from a recharts bar is the band's left edge**, not its centre.
 - **The version in `manifest.json` tracks the last released tag**, because CI takes the
   version from the tag. Build a local archive with an explicit

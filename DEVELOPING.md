@@ -277,6 +277,9 @@ it; and shortening `label` then produced a legend reading *"IKE Millenium"* twic
 way to tell which entry was which, which is worse than a long tooltip row. `npm test`
 pins all three fields.
 
+`legendLabel` reaches the legend through the chart config (`legendText`), not through the legend
+payload, whose `value` `ChartLegendContent` ignores.
+
 ## Host API rules worth knowing
 
 These cost real debugging time. `validate.mjs` and `typecheck` now enforce most of them,

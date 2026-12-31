@@ -1702,6 +1702,11 @@ test('the +/- totals view keeps its two bars side by side: neither names a stack
   assert.equal(rows[0].withdrawals, -30);
 });
 
+test('the legend text names the direction, and falls back to the row label', () => {
+  assert.equal(chartSeries.legendText({ dataKey: 'd0', label: 'Broker', legendLabel: 'Broker · Deposits' }), 'Broker · Deposits');
+  assert.equal(chartSeries.legendText({ dataKey: 's0', label: 'Broker' }), 'Broker');
+});
+
 test('the total view draws exactly one series, and needs no stack', () => {
   const buckets = contributions.fillGaps(
     contributions.bucketize([record('2026-01-05T00:00:00Z', 100)], 'month', 'en'),
@@ -1791,7 +1796,10 @@ test('the page wires every view through the module, so it builds no series of it
   const chart = (
     await readFile(path.join(ROOT, 'src/components/ContributionChart.tsx'), 'utf8')
   ).replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(chart, /legendLabel \?\? item\.label/, 'the legend prefers the legend label when there is one');
+  // The legend renders `config[dataKey].label` and ignores the payload's text,
+  // so the legend label has to be what the config carries. Asserting only that
+  // the payload mentioned it passed while the legend repeated account names.
+  assert.match(chart, /label: chartSeries\.legendText\(item\)/, 'the chart config carries the legend label');
   assert.match(chart, /stackId=\{stackOf\(item\)\}/, 'the stack id is explicit per series, not inferred');
   assert.doesNotMatch(chart, /stacked \?/, 'stacking must not be inferred from the split flag any more');
 });

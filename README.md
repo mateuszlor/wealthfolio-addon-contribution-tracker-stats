@@ -3,7 +3,7 @@
 A chart of your deposits inside [Wealthfolio](https://wealthfolio.app), broken down
 **month by month, day by day and year by year**.
 
-Requires Wealthfolio 3.7+. English and Polish interface.
+Requires Wealthfolio 3.14.1+. English and Polish interface.
 
 ---
 
@@ -131,7 +131,7 @@ unavailable, so the two cannot be shared.
 
 ## Requirements
 
-- Wealthfolio 3.7.0 or newer
+- Wealthfolio 3.14.1 or newer
 
 ## Installation
 

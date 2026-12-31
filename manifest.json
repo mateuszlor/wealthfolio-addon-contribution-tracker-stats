@@ -15,7 +15,7 @@
   ],
   "icon": "chart-bar",
   "sdkVersion": "3.14.1",
-  "minWealthfolioVersion": "3.7.0",
+  "minWealthfolioVersion": "3.14.1",
   "main": "dist/addon.js",
   "enabled": true,
   "hostDependencies": {

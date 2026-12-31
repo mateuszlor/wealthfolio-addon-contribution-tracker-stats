@@ -9,7 +9,7 @@ Every artifact states who produced it — commits, pull requests and comments al
 ## Requirements
 
 - Node.js >= 20 (CI covers 20.19 and 22)
-- Wealthfolio >= 3.7 for running it
+- Wealthfolio >= 3.14.1 for running it
 
 ## Getting started
 
@@ -429,7 +429,7 @@ instead.
   "version": "1.0.1",
   "main": "dist/addon.js",
   "sdkVersion": "3.14.1",
-  "minWealthfolioVersion": "3.7.0",
+  "minWealthfolioVersion": "3.14.1",
   "icon": "chart-bar",
   "hostDependencies": {
     "react": "^19.2.0",

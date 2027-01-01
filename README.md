@@ -93,7 +93,9 @@ for example March 2019 → July 2022.
 The **Month / Day / Year** tabs below decide how the chart groups the money inside that
 period. They combine: *1Y + Month* gives twelve monthly bars, *1M + Day* gives one bar per
 day of the current month. Periods without deposits are drawn as empty slots, so the
-spacing always reflects time.
+spacing always reflects time. The chart plots at most 400 periods: on a longer *Day* view
+only the latest 400 are drawn and a note above the chart says so, while the totals still
+cover the whole selected period.
 
 ### Splitting by account
 

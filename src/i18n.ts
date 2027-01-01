@@ -53,6 +53,8 @@ export const translations: Record<string, AddonTranslationBundle> = {
     loading: 'Loading contributions...',
     loadError: 'Could not load activities: {{message}}',
     chartAxis: 'Contributions',
+    chartClipped:
+      'The chart shows only the latest {{limit}} periods; the totals above cover the whole selected range.',
     detailsFor: 'Details for',
     transactionCount_one: '{{count}} transaction',
     transactionCount_other: '{{count}} transactions',
@@ -112,6 +114,8 @@ export const translations: Record<string, AddonTranslationBundle> = {
     loading: 'Wczytywanie wpłat...',
     loadError: 'Nie udało się wczytać aktywności: {{message}}',
     chartAxis: 'Wpłaty',
+    chartClipped:
+      'Wykres pokazuje tylko ostatnie {{limit}} okresów; sumy powyżej obejmują cały wybrany zakres.',
     detailsFor: 'Szczegóły dla',
     transactionCount_one: '{{count}} transakcja',
     transactionCount_few: '{{count}} transakcje',

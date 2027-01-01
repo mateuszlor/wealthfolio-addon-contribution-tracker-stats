@@ -1981,6 +1981,21 @@ test('a ledger with nothing in it stays empty, it is never swapped for another',
   });
 });
 
+test('isAxisClipped reports a day axis longer than the chart can show', () => {
+  // 400 days inclusive fit exactly; one more drops the oldest day.
+  const fits = [record('2025-01-01T12:00:00Z', 1), record('2026-02-04T12:00:00Z', 1)];
+  const over = [record('2026-02-05T12:00:00Z', 1), record('2025-01-01T12:00:00Z', 1)];
+  assert.equal(contributions.isAxisClipped(fits, 'day'), false);
+  assert.equal(contributions.isAxisClipped(over, 'day'), true);
+  assert.equal(contributions.isAxisClipped(over, 'month'), false);
+  assert.equal(contributions.isAxisClipped([], 'day'), false);
+  // Pinned against the chart itself, so the notice cannot drift from the cut.
+  const bars = (records) =>
+    contributions.fillGaps(contributions.bucketize(records, 'day', 'en'), 'day', 'en');
+  assert.equal(bars(fits).reduce((sum, bar) => sum + bar.total, 0), 2);
+  assert.equal(bars(over).reduce((sum, bar) => sum + bar.total, 0), 1);
+});
+
 /* --------------------------------------------------------------------- run */
 let failed = 0;
 for (const { name, fn } of tests) {
